@@ -1,0 +1,44 @@
+name: Verify Go Todo
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:19-bookworm
+        env:
+          POSTGRES_USER: todo
+          POSTGRES_PASSWORD: test-password
+          POSTGRES_DB: todo_test
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U todo -d todo_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true
+      - run: test -z "$(gofmt -l .)"
+      - run: go mod tidy && git diff --exit-code -- go.mod go.sum
+      - run: go generate ./... && git diff --exit-code -- internal/docs
+      - run: go mod verify
+      - run: go vet ./...
+      - run: go test -race -count=1 ./...
+        env:
+          TODO_TEST_DB_DSN: postgres://todo:test-password@localhost:${{ job.services.postgres.ports[5432] }}/todo_test?sslmode=disable
+      - run: go tool govulncheck ./...
+      - run: docker build -t go-todo:ci .
+      - run: docker compose config --quiet
