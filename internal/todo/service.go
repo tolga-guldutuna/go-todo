@@ -3,13 +3,19 @@ package todo
 import (
 	"context"
 	"errors"
+	"strings"
+)
+
+var (
+	ErrNotFound     = errors.New("todo not found")
+	ErrInvalidTitle = errors.New("title cannot be empty")
 )
 
 type Service interface {
 	GetTodos(ctx context.Context) ([]Todo, error)
 	GetTodo(ctx context.Context, id int) (*Todo, error)
 	AddTodo(ctx context.Context, title, description string) (*Todo, error)
-	UpdateTodo(ctx context.Context, id int, title, description string, done bool) (*Todo, error)
+	UpdateTodo(ctx context.Context, id int, fields UpdateFields) (*Todo, error)
 	DeleteTodo(ctx context.Context, id int) error
 }
 
@@ -30,27 +36,17 @@ func (s *service) GetTodo(ctx context.Context, id int) (*Todo, error) {
 }
 
 func (s *service) AddTodo(ctx context.Context, title, description string) (*Todo, error) {
-	if title == "" {
-		return nil, errors.New("title cannot be empty")
+	if strings.TrimSpace(title) == "" {
+		return nil, ErrInvalidTitle
 	}
 	return s.repo.Create(ctx, title, description)
 }
 
-func (s *service) UpdateTodo(ctx context.Context, id int, title, description string, done bool) (*Todo, error) {
-	t, err := s.repo.GetByID(ctx, id)
-	if err != nil {
-		return nil, err
+func (s *service) UpdateTodo(ctx context.Context, id int, fields UpdateFields) (*Todo, error) {
+	if fields.Title != nil && strings.TrimSpace(*fields.Title) == "" {
+		return nil, ErrInvalidTitle
 	}
-
-	if title != "" {
-		t.Title = title
-	}
-	if description != "" {
-		t.Description = description
-	}
-	t.IsDone = done
-
-	return s.repo.Update(ctx, *t)
+	return s.repo.Update(ctx, id, fields)
 }
 
 func (s *service) DeleteTodo(ctx context.Context, id int) error {

@@ -33,6 +33,12 @@ const docTemplate = `{
                                 "$ref": "#/definitions/todo.Todo"
                             }
                         }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "string"
+                        }
                     }
                 }
             },
@@ -64,6 +70,24 @@ const docTemplate = `{
                         "schema": {
                             "$ref": "#/definitions/todo.Todo"
                         }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "413": {
+                        "description": "Request Entity Too Large",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "string"
+                        }
                     }
                 }
             }
@@ -92,10 +116,29 @@ const docTemplate = `{
                         "schema": {
                             "$ref": "#/definitions/todo.Todo"
                         }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "string"
+                        }
                     }
                 }
             },
             "put": {
+                "description": "Omitted fields are unchanged. Send an empty description to clear it.",
                 "consumes": [
                     "application/json"
                 ],
@@ -115,12 +158,12 @@ const docTemplate = `{
                         "required": true
                     },
                     {
-                        "description": "Todo to update",
+                        "description": "Fields to update",
                         "name": "todo",
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/todo.updateTodoRequest"
+                            "$ref": "#/definitions/todo.UpdateFields"
                         }
                     }
                 ],
@@ -129,6 +172,30 @@ const docTemplate = `{
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/todo.Todo"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "413": {
+                        "description": "Request Entity Too Large",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "string"
                         }
                     }
                 }
@@ -150,6 +217,18 @@ const docTemplate = `{
                 "responses": {
                     "204": {
                         "description": "No Content"
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "type": "string"
+                        }
                     }
                 }
             }
@@ -160,50 +239,47 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "createdAt": {
-                    "description": "TIMESTAMPTZ",
                     "type": "string"
                 },
                 "description": {
-                    "description": "TEXT",
                     "type": "string"
                 },
                 "id": {
-                    "description": "SERIAL → int",
                     "type": "integer"
                 },
                 "isDone": {
-                    "description": "BOOLEAN",
                     "type": "boolean"
                 },
                 "title": {
-                    "description": "TEXT",
                     "type": "string"
                 },
                 "updatedAt": {
-                    "description": "TIMESTAMPTZ",
+                    "type": "string"
+                }
+            }
+        },
+        "todo.UpdateFields": {
+            "type": "object",
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "isDone": {
+                    "type": "boolean"
+                },
+                "title": {
                     "type": "string"
                 }
             }
         },
         "todo.createTodoRequest": {
             "type": "object",
+            "required": [
+                "title"
+            ],
             "properties": {
                 "description": {
                     "type": "string"
-                },
-                "title": {
-                    "type": "string"
-                }
-            }
-        },
-        "todo.updateTodoRequest": {
-            "type": "object",
-            "properties": {
-                "description": {
-                    "type": "string"
-                },
-                "isDone": {
-                    "type": "boolean"
                 },
                 "title": {
                     "type": "string"
@@ -216,7 +292,7 @@ const docTemplate = `{
 // SwaggerInfo holds exported Swagger Info so clients can modify it
 var SwaggerInfo = &swag.Spec{
 	Version:          "1.0",
-	Host:             "localhost:8080",
+	Host:             "",
 	BasePath:         "/",
 	Schemes:          []string{},
 	Title:            "Go Todo API",

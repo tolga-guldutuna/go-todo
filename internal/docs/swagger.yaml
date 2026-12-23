@@ -3,22 +3,25 @@ definitions:
   todo.Todo:
     properties:
       createdAt:
-        description: TIMESTAMPTZ
         type: string
       description:
-        description: TEXT
         type: string
       id:
-        description: SERIAL → int
         type: integer
       isDone:
-        description: BOOLEAN
         type: boolean
       title:
-        description: TEXT
         type: string
       updatedAt:
-        description: TIMESTAMPTZ
+        type: string
+    type: object
+  todo.UpdateFields:
+    properties:
+      description:
+        type: string
+      isDone:
+        type: boolean
+      title:
         type: string
     type: object
   todo.createTodoRequest:
@@ -27,17 +30,9 @@ definitions:
         type: string
       title:
         type: string
+    required:
+    - title
     type: object
-  todo.updateTodoRequest:
-    properties:
-      description:
-        type: string
-      isDone:
-        type: boolean
-      title:
-        type: string
-    type: object
-host: localhost:8080
 info:
   contact: {}
   description: Simple layered todo API in Go.
@@ -55,6 +50,10 @@ paths:
             items:
               $ref: '#/definitions/todo.Todo'
             type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
       summary: List all todos
       tags:
       - todos
@@ -75,6 +74,18 @@ paths:
           description: Created
           schema:
             $ref: '#/definitions/todo.Todo'
+        "400":
+          description: Bad Request
+          schema:
+            type: string
+        "413":
+          description: Request Entity Too Large
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
       summary: Create a new todo
       tags:
       - todos
@@ -89,6 +100,14 @@ paths:
       responses:
         "204":
           description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
       summary: Delete a todo
       tags:
       - todos
@@ -106,24 +125,38 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/todo.Todo'
+        "400":
+          description: Bad Request
+          schema:
+            type: string
+        "404":
+          description: Not Found
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
       summary: Get todo by ID
       tags:
       - todos
     put:
       consumes:
       - application/json
+      description: Omitted fields are unchanged. Send an empty description to clear
+        it.
       parameters:
       - description: Todo ID
         in: path
         name: id
         required: true
         type: integer
-      - description: Todo to update
+      - description: Fields to update
         in: body
         name: todo
         required: true
         schema:
-          $ref: '#/definitions/todo.updateTodoRequest'
+          $ref: '#/definitions/todo.UpdateFields'
       produces:
       - application/json
       responses:
@@ -131,6 +164,22 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/todo.Todo'
+        "400":
+          description: Bad Request
+          schema:
+            type: string
+        "404":
+          description: Not Found
+          schema:
+            type: string
+        "413":
+          description: Request Entity Too Large
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
       summary: Update a todo
       tags:
       - todos

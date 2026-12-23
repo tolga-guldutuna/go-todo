@@ -1,0 +1,1 @@
+Follow [AGENTS.md](../AGENTS.md). Keep changes focused on the existing Go HTTP, service and PostgreSQL repository layers. Update tests and Swagger annotations along with REST behavior. Use environment-based credentials and run the documented quality checks. Never point integration tests at an existing production database.

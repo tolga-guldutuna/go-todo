@@ -2,12 +2,17 @@ package todo
 
 import "time"
 
-// Todo = Java'daki @Entity / DTO gibi düşün.
 type Todo struct {
-	ID          int       `json:"id"`                    // SERIAL → int
-	Title       string    `json:"title"`                 // TEXT
-	Description string    `json:"description,omitempty"` // TEXT
-	IsDone      bool      `json:"isDone"`                // BOOLEAN
-	CreatedAt   time.Time `json:"createdAt"`             // TIMESTAMPTZ
-	UpdatedAt   time.Time `json:"updatedAt"`             // TIMESTAMPTZ
+	ID          int       `json:"id"`
+	Title       string    `json:"title"`
+	Description string    `json:"description,omitempty"`
+	IsDone      bool      `json:"isDone"`
+	CreatedAt   time.Time `json:"createdAt"`
+	UpdatedAt   time.Time `json:"updatedAt"`
+}
+
+type UpdateFields struct {
+	Title       *string `json:"title,omitempty"`
+	Description *string `json:"description,omitempty"`
+	IsDone      *bool   `json:"isDone,omitempty"`
 }
