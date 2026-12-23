@@ -2,7 +2,9 @@ name: Verify Go Todo
 
 on:
   push:
+    branches: [main]
   pull_request:
+    branches: [main]
 
 permissions:
   contents: read
@@ -38,7 +40,7 @@ jobs:
       - run: go vet ./...
       - run: go test -race -count=1 ./...
         env:
-          TODO_TEST_DB_DSN: postgres://todo:test-password@localhost:${{ job.services.postgres.ports[5432] }}/todo_test?sslmode=disable
+          TODO_TEST_DB_DSN: postgres://todo:test-password@localhost:${{ job.services.postgres.ports['5432'] }}/todo_test?sslmode=disable
       - run: go tool govulncheck ./...
       - run: docker build -t go-todo:ci .
       - run: docker compose config --quiet
